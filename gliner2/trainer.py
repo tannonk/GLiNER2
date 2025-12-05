@@ -7,10 +7,6 @@ from torch.utils.data import Dataset
 from transformers import Trainer
 import torch
 
-# Import apex if available (for fp16 support)
-if transformers.utils.is_apex_available():
-    from apex import amp
-
 # Import sagemaker if available
 from transformers.trainer import is_sagemaker_mp_enabled
 
@@ -194,6 +190,8 @@ class ExtractorTrainer(Trainer):
                 loss = loss.mean()  # mean() to average on multi-gpu parallel training
 
             if self.use_apex:
+                from apex import amp
+                
                 with amp.scale_loss(loss, self.optimizer) as scaled_loss:
                     scaled_loss.backward()
             else:
